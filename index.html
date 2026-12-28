@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERO 06012012 - Mega Open World 3D</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body { overflow: hidden; background: #000; font-family: 'Segoe UI', sans-serif; }
+        #game-canvas { width: 100vw; height: 100vh; display: block; }
+        
+        #hud {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; color: #fff;
+        }
+        .top-right {
+            position: absolute; top: 20px; right: 20px; text-align: right;
+            background: rgba(0, 0, 0, 0.65); padding: 15px 20px; border-radius: 12px;
+            border-left: 4px solid #00ffcc; backdrop-filter: blur(4px);
+        }
+        .stat { font-size: 20px; font-weight: bold; margin-bottom: 5px; }
+        #minimap-container {
+            position: absolute; bottom: 20px; left: 20px;
+            width: 180px; height: 180px; border-radius: 50%;
+            border: 3px solid #00ffcc; overflow: hidden; background: #111;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
+        }
+        #controls-hint {
+            position: absolute; top: 160px; right: 20px; font-size: 12px;
+            background: rgba(0, 0, 0, 0.7); padding: 12px 16px; border-radius: 8px;
+            font-size: 14px; border: 1px solid rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="game-canvas"></canvas>
+
+    <div id="hud">
+        <div class="top-right">
+            <div class="stat" id="time-display">TIME: 10:00</div>
+            <div class="stat" id="cash-display" style="color: #2ecc71;">₹ 50,000</div>
+            <div class="stat" id="speed-display">SPEED: 0 KM/H</div>
+            <div id="fps-display" style="font-size: 12px; color: #aaa;">FPS: 60</div>
+        </div>
+
+        <div id="minimap-container">
+            <canvas id="minimap" width="180" height="180"></canvas>
+        </div>
+
+        <div id="controls-hint">
+            <b>W A S D</b>: Drive | <b>SPACE</b>: Brake | <b>N</b>: Day/Night
+        </div>
+    </div>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Traffic AI pehla load thase -->
+    <script src="src/entities/TrafficAI.js"></script>
+    <!-- Main Engine pachi load thase -->
+    <script src="src/ui/PhoneSystem.js"></script>
+    <script src="src/missions/MissionManager.js"></script>
+    <script src="src/audio/SoundEngine.js"></script>
+    <script src="src/world/WeatherSystem.js"></script>
+    <script src="src/world/Foliage.js"></script>
+    <script src="src/entities/PedestrianAI.js"></script>
+    <script src="src/core/SaveSystem.js"></script>
+    <script src="src/ui/ShopMenu.js"></script>
+    <script src="src/entities/PlayerController.js"></script>
+    <script src="src/entities/VehiclePhysics.js"></script>
+    <script src="src/missions/SideQuests.js"></script>
+    <script src="src/core/InputManager.js"></script>
+    <script src="src/world/CityGenerator.js"></script>
+    <script src="src/ui/HUD.js"></script>
+    <script src="src/world/Buildings.js"></script>
+    <script src="src/missions/StoryChapter1.js"></script>
+    <script src="src/core/Renderer.js"></script>
+    <script src="src/world/MapLandmarks.js"></script>
+    <script src="src/entities/PoliceAI.js"></script>
+    <script src="src/world/StuntRamps.js"></script>
+    <script src="src/world/CoinCollectibles.js"></script>
+    <script src="src/main.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
