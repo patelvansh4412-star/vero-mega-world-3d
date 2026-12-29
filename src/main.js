@@ -180,6 +180,7 @@ class VeroMegaEngine {
         this.police = typeof PoliceAI !== 'undefined' ? new PoliceAI(this) : null;
         this.ramps = typeof StuntRamps !== 'undefined' ? new StuntRamps(this) : null;
         this.coins = typeof CoinCollectibles !== 'undefined' ? new CoinCollectibles(this, 25) : null;
+        this.fuelSystem = typeof FuelStations !== 'undefined' ? new FuelStations(this) : null;
         this.player = new PlayerVehicle(this.scene);
         this.traffic = typeof TrafficAI !== 'undefined' ? new TrafficAI(this.scene, 35) : null;
         this.phone = typeof PhoneSystem !== 'undefined' ? new PhoneSystem(this) : null;
@@ -291,6 +292,7 @@ class VeroMegaEngine {
         if (this.police) { this.police.update(dt); }
         if (this.ramps) { this.ramps.update(dt); }
         if (this.coins) { this.coins.update(); }
+        if (this.fuelSystem) { this.fuelSystem.update(dt); }
         if (this.story) { this.story.update(); }
 
         if (dt > 0) {
@@ -302,6 +304,7 @@ class VeroMegaEngine {
 }
 
 window.onload = () => new VeroMegaEngine();
+
 
 
 
