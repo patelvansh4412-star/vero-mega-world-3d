@@ -187,6 +187,7 @@ class VeroMegaEngine {
         this.radio = typeof RadioSystem !== 'undefined' ? new RadioSystem(this) : null;
         this.camModes = typeof CameraModes !== 'undefined' ? new CameraModes(this) : null;
         this.dynWeather = typeof DynamicWeather !== 'undefined' ? new DynamicWeather(this) : null;
+        this.billboards = typeof CityBillboards !== 'undefined' ? new CityBillboards(this) : null;
         this.player = new PlayerVehicle(this.scene);
         this.traffic = typeof TrafficAI !== 'undefined' ? new TrafficAI(this.scene, 35) : null;
         this.phone = typeof PhoneSystem !== 'undefined' ? new PhoneSystem(this) : null;
@@ -315,6 +316,7 @@ class VeroMegaEngine {
 }
 
 window.onload = () => new VeroMegaEngine();
+
 
 
 
