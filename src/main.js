@@ -184,6 +184,7 @@ class VeroMegaEngine {
         this.garage = typeof GarageSystem !== 'undefined' ? new GarageSystem(this) : null;
         this.drift = typeof DriftSystem !== 'undefined' ? new DriftSystem(this) : null;
         this.speedCams = typeof SpeedCameras !== 'undefined' ? new SpeedCameras(this) : null;
+        this.radio = typeof RadioSystem !== 'undefined' ? new RadioSystem(this) : null;
         this.player = new PlayerVehicle(this.scene);
         this.traffic = typeof TrafficAI !== 'undefined' ? new TrafficAI(this.scene, 35) : null;
         this.phone = typeof PhoneSystem !== 'undefined' ? new PhoneSystem(this) : null;
@@ -310,6 +311,7 @@ class VeroMegaEngine {
 }
 
 window.onload = () => new VeroMegaEngine();
+
 
 
 
