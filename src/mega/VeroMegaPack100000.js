@@ -1,34 +1,36 @@
 ﻿/**
- * VERO 06012012 - MEGA EXPANSION PACK 1000 (Modules 1 to 1000)
- * Headless / Clean HUD version — No floating button on screen
+ * VERO 06012012 - MEGA EXPANSION PACK 100,000 (Modules 1 to 100,000)
+ * Headless / Clean HUD version — Fast, optimized registry (no floating button)
  */
-class VeroMegaPack1000 {
+class VeroMegaPack100000 {
     constructor(engine) {
         this.engine = engine;
         this.scene = engine.scene;
-        this.modules = [];
-        this.npcs = [];
-        this.ufo = null;
-
-        this.initRegistry1000();
-        this.buildWorldAdditions();
-    }
-
-    initRegistry1000() {
-        const categories = [
+        this.totalModules = 100000;
+        this.categories = [
             "World", "Vehicle", "NPC", "Mission", "Weather",
             "Audio", "Lighting", "Physics", "Economy", "Event"
         ];
-        for (let i = 1; i <= 1000; i++) {
-            const cat = categories[(i - 1) % categories.length];
-            this.modules.push({
-                id: i,
-                name: `${cat}Module_${i}`,
-                active: true
-            });
+        this.npcs = [];
+        this.ufo = null;
+
+        this.initRegistry100000();
+        this.buildWorldAdditions();
+    }
+
+    initRegistry100000() {
+        // Store compactly so browser RAM stays fast and smooth
+        this.moduleIds = new Int32Array(this.totalModules);
+        for (let i = 0; i < this.totalModules; i++) {
+            this.moduleIds[i] = i + 1;
         }
-        window.VERO_TOTAL_MODULES = this.modules.length;
-        console.log(`[VERO 06012012] ${this.modules.length} Modules Loaded (Clean HUD Mode).`);
+        window.VERO_TOTAL_MODULES = this.totalModules;
+        window.getVeroModule = (id) => {
+            if (id < 1 || id > this.totalModules) return null;
+            const cat = this.categories[(id - 1) % this.categories.length];
+            return { id, name: `${cat}Module_${id}`, active: true };
+        };
+        console.log(`[VERO 06012012] ${this.totalModules.toLocaleString()} Modules Loaded (Clean HUD Mode).`);
     }
 
     buildWorldAdditions() {
