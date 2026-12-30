@@ -1,4 +1,4 @@
-/**
+﻿/**
  * VERO 06012012 - Car Dealership & Supercar Showroom (Module 33)
  * Drive to the showroom at (120, 120) and press 'B' to buy & switch vehicles
  */
@@ -27,7 +27,6 @@ class CarDealership {
     buildShowroom() {
         const group = new THREE.Group();
 
-        // Showroom Floor
         const floor = new THREE.Mesh(
             new THREE.BoxGeometry(26, 0.4, 22),
             new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.3, metalness: 0.6 })
@@ -35,7 +34,6 @@ class CarDealership {
         floor.position.y = 0.2;
         group.add(floor);
 
-        // Glass Canopy Roof
         const roof = new THREE.Mesh(
             new THREE.BoxGeometry(26, 0.8, 22),
             new THREE.MeshStandardMaterial({ color: 0x0a0e17, metalness: 0.8 })
@@ -43,7 +41,6 @@ class CarDealership {
         roof.position.y = 9;
         group.add(roof);
 
-        // Glowing Gold Neon Strip
         const neon = new THREE.Mesh(
             new THREE.BoxGeometry(24, 0.5, 0.6),
             new THREE.MeshBasicMaterial({ color: 0xf1c40f })
@@ -51,7 +48,6 @@ class CarDealership {
         neon.position.set(0, 8.6, 10.8);
         group.add(neon);
 
-        // 4 Corner Pillars
         const pGeo = new THREE.BoxGeometry(0.9, 9, 0.9);
         const pMat = new THREE.MeshStandardMaterial({ color: 0x333c4a, metalness: 0.7 });
         [[-12, -10], [12, -10], [-12, 10], [12, 10]].forEach(([px, pz]) => {
@@ -60,7 +56,6 @@ class CarDealership {
             group.add(p);
         });
 
-        // Rotating Display Car on Pedestal
         const pedestal = new THREE.Mesh(
             new THREE.CylinderGeometry(5, 5.5, 0.6, 20),
             new THREE.MeshBasicMaterial({ color: 0x222831 })

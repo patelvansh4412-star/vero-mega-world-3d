@@ -1,4 +1,4 @@
-/**
+﻿/**
  * VERO 06012012 - Street NPCs / Pedestrians (Module 32)
  * Spawns 20 animated walking pedestrians across city sidewalks with basic car dodge AI
  */
@@ -30,17 +30,14 @@ class StreetNPCs {
         });
         const skinMat = new THREE.MeshStandardMaterial({ color: this.skinColor, roughness: 0.6 });
 
-        // Head
         const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), skinMat);
         head.position.y = 1.65;
         group.add(head);
 
-        // Torso
         const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.7, 0.3), shirtMat);
         torso.position.y = 1.1;
         group.add(torso);
 
-        // Left & Right Legs
         const legGeo = new THREE.BoxGeometry(0.2, 0.7, 0.22);
         const legL = new THREE.Mesh(legGeo, pantsMat);
         legL.position.set(-0.15, 0.35, 0);
@@ -48,7 +45,6 @@ class StreetNPCs {
         legR.position.set(0.15, 0.35, 0);
         group.add(legL, legR);
 
-        // Left & Right Arms
         const armGeo = new THREE.BoxGeometry(0.16, 0.6, 0.16);
         const armL = new THREE.Mesh(armGeo, shirtMat);
         armL.position.set(-0.38, 1.1, 0);
@@ -94,36 +90,30 @@ class StreetNPCs {
         for (const npc of this.npcs) {
             const d = npc.userData;
 
-            // Change direction periodically
             d.turnTimer -= dt;
             if (d.turnTimer <= 0) {
                 d.dir += (Math.random() - 0.5) * Math.PI * 0.8;
                 d.turnTimer = 3 + Math.random() * 5;
             }
 
-            // Basic Car Dodge AI
             let currentSpeed = d.speed;
             if (carPos) {
                 const dist = Math.hypot(npc.position.x - carPos.x, npc.position.z - carPos.z);
                 if (dist < 10) {
-                    // Turn away from incoming car and jog
                     const awayAngle = Math.atan2(npc.position.x - carPos.x, npc.position.z - carPos.z);
                     d.dir = awayAngle;
                     currentSpeed = d.speed * 1.9;
                 }
             }
 
-            // Move NPC
             npc.position.x += Math.sin(d.dir) * currentSpeed * dt;
             npc.position.z += Math.cos(d.dir) * currentSpeed * dt;
             npc.rotation.y = d.dir;
 
-            // Keep inside city bounds
             if (Math.abs(npc.position.x) > 260 || Math.abs(npc.position.z) > 260) {
                 d.dir += Math.PI;
             }
 
-            // Simple Walking Limb Animation
             const swing = Math.sin(time + d.phase) * 0.45;
             d.legL.rotation.x = swing;
             d.legR.rotation.x = -swing;
