@@ -190,6 +190,7 @@ class VeroMegaEngine {
         this.billboards = typeof CityBillboards !== 'undefined' ? new CityBillboards(this) : null;
         this.streetNPCs = typeof StreetNPCs !== 'undefined' ? new StreetNPCs(this, 20) : null;
         this.dealership = typeof CarDealership !== 'undefined' ? new CarDealership(this) : null;
+        this.damageSystem = typeof DamageSystem !== 'undefined' ? new DamageSystem(this) : null;
         this.player = new PlayerVehicle(this.scene);
         this.traffic = typeof TrafficAI !== 'undefined' ? new TrafficAI(this.scene, 35) : null;
         this.phone = typeof PhoneSystem !== 'undefined' ? new PhoneSystem(this) : null;
@@ -309,6 +310,7 @@ class VeroMegaEngine {
         if (this.dynWeather) { this.dynWeather.update(dt); }
         if (this.streetNPCs) { this.streetNPCs.update(dt); }
         if (this.dealership) { this.dealership.update(dt); }
+        if (this.damageSystem) { this.damageSystem.update(dt); }
         if (this.story) { this.story.update(); }
 
         if (dt > 0) {
@@ -320,6 +322,7 @@ class VeroMegaEngine {
 }
 
 window.onload = () => new VeroMegaEngine();
+
 
 
 
