@@ -1,5 +1,4 @@
-﻿import { createSportsCar } from './entities/SportsCar.js';
-/**
+﻿/**
  * VERO 06012012 - Open World Core Engine v1.1 (Clean & Fixed)
  */
 
