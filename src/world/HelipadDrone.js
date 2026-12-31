@@ -1,6 +1,7 @@
 ﻿/**
- * VERO 06012012 - Sky Helipad & Free Drone Camera (Module 36)
- * Press 'V' to toggle Drone View. Use WASD/Arrows to fly, Q/E for Down/Up.
+ * VERO 06012012 - Sky Helipad & Free Drone Camera (Module 36 - Fixed)
+ * Press 'V' to toggle Drone View. Car stays parked while flying the drone.
+ * Use WASD/Arrows to fly, Q/E for Down/Up.
  */
 
 class HelipadDrone {
@@ -11,6 +12,8 @@ class HelipadDrone {
         this.active = false;
         this.dronePos = new THREE.Vector3(-160, 48, -160);
         this.keys = {};
+        this.savedCarPos = null;
+        this.savedCarRotY = 0;
 
         this.buildHelipad();
         this.createUI();
@@ -20,7 +23,6 @@ class HelipadDrone {
     buildHelipad() {
         const group = new THREE.Group();
 
-        // Concrete Pad
         const pad = new THREE.Mesh(
             new THREE.CylinderGeometry(16, 17, 1.2, 24),
             new THREE.MeshStandardMaterial({ color: 0x2c3e50, roughness: 0.7 })
@@ -28,7 +30,6 @@ class HelipadDrone {
         pad.position.y = 0.6;
         group.add(pad);
 
-        // Glowing Cyan Ring
         const ring = new THREE.Mesh(
             new THREE.TorusGeometry(13.5, 0.35, 8, 32),
             new THREE.MeshBasicMaterial({ color: 0x00d2ff })
@@ -37,7 +38,6 @@ class HelipadDrone {
         ring.position.y = 1.25;
         group.add(ring);
 
-        // 'H' Marking
         const hMat = new THREE.MeshBasicMaterial({ color: 0xf1c40f });
         const leftBar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.15, 10), hMat);
         leftBar.position.set(-3.2, 1.26, 0);
@@ -83,14 +83,29 @@ class HelipadDrone {
             badge.innerText = this.active ? '🚁 Drone: ON (V)' : '🚁 Drone: OFF (V)';
             badge.style.background = this.active ? 'rgba(0, 210, 255, 0.25)' : 'rgba(0, 0, 0, 0.75)';
         }
-        if (this.active && this.engine.player) {
-            const p = this.engine.player.mesh.position;
-            this.dronePos.set(p.x, Math.max(35, p.y + 40), p.z + 35);
+
+        const car = this.engine.player;
+        if (this.active && car) {
+            // Save car position and freeze it
+            this.savedCarPos = car.mesh.position.clone();
+            this.savedCarRotY = car.mesh.rotation.y;
+            car.speed = 0;
+            this.dronePos.set(this.savedCarPos.x, Math.max(35, this.savedCarPos.y + 40), this.savedCarPos.z + 35);
+        } else {
+            this.savedCarPos = null;
         }
     }
 
     update(dt) {
         if (!this.active) return;
+
+        // Keep car completely parked while flying the drone
+        const car = this.engine.player;
+        if (car && this.savedCarPos) {
+            car.mesh.position.copy(this.savedCarPos);
+            car.mesh.rotation.y = this.savedCarRotY;
+            car.speed = 0;
+        }
 
         const speed = 55 * dt;
         if (this.keys['KeyW'] || this.keys['ArrowUp']) this.dronePos.z -= speed;
