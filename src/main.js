@@ -203,6 +203,7 @@ class VeroMegaEngine {
         this.driftParticles = typeof DriftParticles !== 'undefined' ? new DriftParticles(this) : null;
         this.stuntRamps = typeof StuntRamps !== 'undefined' ? new StuntRamps(this) : null;
         this.gtaCarUpgrader = typeof GTACarUpgrader !== 'undefined' ? new GTACarUpgrader(this) : null;
+        this.cityStreetLights = typeof CityStreetLights !== 'undefined' ? new CityStreetLights(this) : null;
         this.player = new PlayerVehicle(this.scene);
         this.traffic = typeof TrafficAI !== 'undefined' ? new TrafficAI(this.scene, 35) : null;
         this.phone = typeof PhoneSystem !== 'undefined' ? new PhoneSystem(this) : null;
@@ -341,6 +342,7 @@ class VeroMegaEngine {
 }
 
 window.onload = () => new VeroMegaEngine();
+
 
 
 
