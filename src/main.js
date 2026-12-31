@@ -1,4 +1,4 @@
-/**
+﻿/**
  * VERO 06012012 - Open World Core Engine v1.1 (Clean & Fixed)
  */
 
@@ -197,6 +197,7 @@ class VeroMegaEngine {
         this.softShadows = typeof SoftShadows !== 'undefined' ? new SoftShadows(this) : null;
         this.realisticAtmosphere = typeof RealisticAtmosphere !== 'undefined' ? new RealisticAtmosphere(this) : null;
         this.deviceMode = typeof DeviceMode !== 'undefined' ? new DeviceMode(this) : null;
+        this.splashLoader = typeof SplashLoader !== 'undefined' ? new SplashLoader(this) : null;
         this.player = new PlayerVehicle(this.scene);
         this.traffic = typeof TrafficAI !== 'undefined' ? new TrafficAI(this.scene, 35) : null;
         this.phone = typeof PhoneSystem !== 'undefined' ? new PhoneSystem(this) : null;
@@ -331,6 +332,7 @@ class VeroMegaEngine {
 }
 
 window.onload = () => new VeroMegaEngine();
+
 
 
 
