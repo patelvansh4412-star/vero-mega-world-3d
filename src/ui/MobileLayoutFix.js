@@ -144,3 +144,28 @@
     setTimeout(cleanMobileHUD, 1500);
     setInterval(cleanMobileHUD, 3000);
 })();
+
+(function fixStretchedPill() {
+    const style = document.createElement('style');
+    style.id = 'vero-pill-fix';
+    style.textContent = `
+        #device-switch-badge {
+            top: auto !important;
+            bottom: 12px !important;
+            left: 50% !important;
+            right: auto !important;
+            transform: translateX(-50%) !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: 32px !important;
+            width: auto !important;
+            display: inline-block !important;
+            padding: 5px 14px !important;
+            line-height: 1.2 !important;
+            border-radius: 16px !important;
+            font-size: 11px !important;
+            z-index: 2500 !important;
+        }
+    `;
+    document.head.appendChild(style);
+})();
