@@ -193,6 +193,7 @@ class VeroMegaEngine {
         this.damageSystem = typeof DamageSystem !== 'undefined' ? new DamageSystem(this) : null;
         this.raceMode = typeof MiniRaceMode !== 'undefined' ? new MiniRaceMode(this) : null;
         this.drone = typeof HelipadDrone !== 'undefined' ? new HelipadDrone(this) : null;
+        this.pbrMaterials = typeof PBRMaterials !== 'undefined' ? new PBRMaterials(this) : null;
         this.player = new PlayerVehicle(this.scene);
         this.traffic = typeof TrafficAI !== 'undefined' ? new TrafficAI(this.scene, 35) : null;
         this.phone = typeof PhoneSystem !== 'undefined' ? new PhoneSystem(this) : null;
@@ -326,6 +327,7 @@ class VeroMegaEngine {
 }
 
 window.onload = () => new VeroMegaEngine();
+
 
 
 
