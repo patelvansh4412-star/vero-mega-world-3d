@@ -195,6 +195,7 @@ class VeroMegaEngine {
         this.drone = typeof HelipadDrone !== 'undefined' ? new HelipadDrone(this) : null;
         this.pbrMaterials = typeof PBRMaterials !== 'undefined' ? new PBRMaterials(this) : null;
         this.softShadows = typeof SoftShadows !== 'undefined' ? new SoftShadows(this) : null;
+        this.realisticAtmosphere = typeof RealisticAtmosphere !== 'undefined' ? new RealisticAtmosphere(this) : null;
         this.player = new PlayerVehicle(this.scene);
         this.traffic = typeof TrafficAI !== 'undefined' ? new TrafficAI(this.scene, 35) : null;
         this.phone = typeof PhoneSystem !== 'undefined' ? new PhoneSystem(this) : null;
@@ -329,6 +330,7 @@ class VeroMegaEngine {
 }
 
 window.onload = () => new VeroMegaEngine();
+
 
 
 
