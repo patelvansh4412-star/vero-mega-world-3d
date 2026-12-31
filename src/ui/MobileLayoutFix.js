@@ -1,13 +1,12 @@
 ﻿/**
- * VERO 06012012 - Mobile Portrait Layout Fix (HUD & Touch Controls)
- * Auto-scales HUD and hides PC-only overlays when MOBILE PLAY is active
+ * VERO 06012012 - Mobile Portrait Layout Fix v2
+ * Clean spacing for FUEL, CAR HP, GEAR N, and R/V/B touch buttons
  */
 (function () {
     const style = document.createElement('style');
     style.id = 'vero-mobile-layout-css';
     style.textContent = `
         @media (max-width: 900px) {
-            /* Compact top-center device switch pill */
             #device-switch-badge {
                 top: 6px !important;
                 left: 50% !important;
@@ -17,7 +16,7 @@
                 z-index: 2500 !important;
             }
 
-            /* Shrink left-side action pills into a clean, tiny column */
+            /* Left-side neat vertical stack */
             #radio-badge, #cam-mode-badge, #weather-badge, #race-badge, #drone-badge {
                 left: 8px !important;
                 font-size: 10px !important;
@@ -31,17 +30,17 @@
             #race-badge { top: 172px !important; }
             #drone-badge { top: 200px !important; }
 
-            /* Move Damage (HP) bar neatly above right touch buttons */
+            /* Move CAR HP bar cleanly ABOVE FUEL bar (no overlap!) */
             #damage-box {
-                right: 8px !important;
-                bottom: 165px !important;
-                width: 130px !important;
+                right: 12px !important;
+                bottom: 222px !important;
+                width: 140px !important;
                 font-size: 10px !important;
-                padding: 4px 8px !important;
-                z-index: 1200 !important;
+                padding: 5px 8px !important;
+                z-index: 1300 !important;
             }
 
-            /* Clean, non-overlapping Mobile Touch Controls */
+            /* Clean Mobile Touch Controls */
             #mobile-touch-pad #t-left,
             #mobile-touch-pad #t-right {
                 width: 56px !important;
@@ -73,9 +72,10 @@
                 right: 14px !important;
                 gap: 8px !important;
             }
+            /* Move R / V / B pills ABOVE the GEAR N box */
             #mobile-touch-pad > div:nth-child(3) {
-                bottom: 94px !important;
-                right: 14px !important;
+                bottom: 274px !important;
+                right: 12px !important;
                 gap: 6px !important;
             }
             #mobile-touch-pad #t-race,
@@ -84,13 +84,6 @@
                 padding: 5px 10px !important;
                 font-size: 10px !important;
             }
-
-            /* Hide PC-only keyboard control hint bar on phone */
-            #dealer-hint {
-                bottom: 132px !important;
-                font-size: 11px !important;
-                padding: 5px 12px !important;
-            }
         }
     `;
     document.head.appendChild(style);
@@ -98,18 +91,37 @@
     function cleanMobileHUD() {
         if (window.innerWidth > 900) return;
 
-        // Hide PC-only text hints ("WASD: Drive", "Press F to Exit Car", "NITRO (SHIFT)")
         document.querySelectorAll('div, span, button').forEach((el) => {
             const txt = (el.innerText || '').trim();
             if (el.id === 'mobile-touch-pad' || el.closest('#mobile-touch-pad')) return;
+            if (el.id === 'damage-box' || el.closest('#damage-box')) return;
 
             if (
                 txt.includes('W A S D: Drive') ||
                 txt.includes('WASD: Drive') ||
                 txt.includes('Press F to Exit Car') ||
-                txt.includes('NITRO (SHIFT)')
+                txt.includes('NITRO (SHIFT)') ||
+                txt.includes('East Avenue Delivery') ||
+                txt.includes('Ch 1: The Morning Call')
             ) {
-                el.style.display = 'none';
+                if (el.style.position === 'fixed') el.style.display = 'none';
+            }
+
+            // Stack FUEL cleanly below CAR HP
+            if (txt.includes('FUEL') && el.style.position === 'fixed') {
+                el.style.right = '12px';
+                el.style.bottom = '170px';
+                el.style.width = '140px';
+                el.style.transform = 'scale(0.92)';
+                el.style.transformOrigin = 'bottom right';
+            }
+
+            // Keep GEAR N neatly above the right touch buttons
+            if (txt.includes('GEAR') && el.style.position === 'fixed') {
+                el.style.right = '12px';
+                el.style.bottom = '96px';
+                el.style.transform = 'scale(0.82)';
+                el.style.transformOrigin = 'bottom right';
             }
 
             // Compact top-right Time/Cash/Speed panel
@@ -120,16 +132,6 @@
                 el.style.transformOrigin = 'top right';
             }
 
-            // Hide overlapping yellow East Avenue mission banner on tiny portrait screens
-            if (txt.includes('East Avenue Delivery') && el.style.position === 'fixed') {
-                el.style.display = 'none';
-            }
-
-            // Hide overlapping Ch 1 story box on portrait phones to keep road visible
-            if (txt.includes('Ch 1: The Morning Call') && el.style.position === 'fixed') {
-                el.style.display = 'none';
-            }
-
             // Shrink GFX & Coins pills on top-left
             if ((txt.includes('GFX:') || txt.includes('Coins:')) && el.style.position === 'fixed') {
                 el.style.transform = 'scale(0.75)';
@@ -138,7 +140,7 @@
         });
     }
 
-    setTimeout(cleanMobileHUD, 600);
-    setTimeout(cleanMobileHUD, 1800);
+    setTimeout(cleanMobileHUD, 500);
+    setTimeout(cleanMobileHUD, 1500);
     setInterval(cleanMobileHUD, 3000);
 })();
