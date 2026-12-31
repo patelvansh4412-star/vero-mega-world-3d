@@ -133,10 +133,9 @@ class DeviceMode {
     }
 
     createSwitchBadge() {
-        const badge = document.createElement('button');
+                const badge = document.createElement('button');
         badge.id = 'device-switch-badge';
-        badge.style.cssText = `
-            position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+        badge.style.cssText = 'position:fixed; bottom:12px; left:50%; transform:translateX(-50%); top:auto; right:auto; height:28px; width:auto; padding:0 14px; line-height:28px; z-index:2500; background:rgba(10,16,28,0.88); border:1px solid #00ffcc; color:#00ffcc; border-radius:16px; font-family:Segoe UI,sans-serif; font-size:11px; font-weight:bold; cursor:pointer; display:none; white-space:nowrap;'; bottom: 14px; left: 50%; transform: translateX(-50%);
             z-index: 1200; background: rgba(10, 16, 28, 0.8);
             border: 1px solid #00ffcc; color: #00ffcc;
             padding: 5px 14px; border-radius: 16px;
@@ -163,5 +162,6 @@ class DeviceMode {
         }
     }
 }
+
 
 
