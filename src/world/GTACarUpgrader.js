@@ -1,7 +1,7 @@
 ﻿/**
- * VERO 06012012 - GTA-Style Supercar Body Upgrader (Module 46)
- * Replaces the basic box player car with a sleek metallic sports car,
- * tinted cabin, GT spoiler, 4 alloy wheels, LED headlights, taillights & underglow.
+ * VERO 06012012 - GTA-Style Glossy Clearcoat Supercar (Module 46 v2)
+ * Uses MeshPhysicalMaterial clearcoat + procedural reflection cube map
+ * so the car paint looks like glossy automotive metal, not flat cardboard.
  */
 
 class GTACarUpgrader {
@@ -9,32 +9,80 @@ class GTACarUpgrader {
         this.engine = engine;
         this.wheels = [];
         this.upgraded = false;
+        this.envMap = this.createProceduralEnvMap();
         this.tryUpgrade();
-        console.log('[VERO 06012012] Module 46: GTA-Style Car Upgrader active.');
+        console.log('[VERO 06012012] Module 46 v2: Glossy GTA Clearcoat Car active.');
+    }
+
+    createProceduralEnvMap() {
+        // Lightweight procedural sky+city gradient reflection map (zero downloads, mobile friendly)
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 0, 128);
+        grad.addColorStop(0.0, '#1e3c72'); // Deep sky zenith
+        grad.addColorStop(0.35, '#8ec5fc'); // Bright horizon sky
+        grad.addColorStop(0.50, '#ffffff'); // Sun/horizon highlight band
+        grad.addColorStop(0.55, '#2b2d42'); // Dark city/ground horizon
+        grad.addColorStop(1.0, '#121318'); // Asphalt reflection
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 128);
+
+        // Bright studio/street light streaks for sharp specular highlights on car curves
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.fillRect(30, 24, 60, 10);
+        ctx.fillRect(150, 18, 70, 8);
+        ctx.fillStyle = 'rgba(0,255,204,0.35)';
+        ctx.fillRect(90, 62, 80, 6);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        tex.colorSpace = THREE.SRGBColorSpace || undefined;
+
+        if (this.engine.scene && !this.engine.scene.environment) {
+            this.engine.scene.environment = tex;
+        }
+        return tex;
     }
 
     buildGTACarBody() {
         const car = new THREE.Group();
         car.name = 'vero_gta_supercar';
 
-        // Shared GTA-style PBR materials
-        const paintMat = new THREE.MeshStandardMaterial({
-            color: 0xff1e42, // Sporty Crimson Red (GTA Banshee/Infernus vibe)
-            metalness: 0.78,
-            roughness: 0.22
+        // Glossy metallic automotive clearcoat paint (fixes cardboard look!)
+        const paintMat = new THREE.MeshPhysicalMaterial({
+            color: 0xd90429, // Deep Ferrari/GTA Crimson Red
+            metalness: 0.65,
+            roughness: 0.16,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.06,
+            reflectivity: 1.0,
+            envMap: this.envMap,
+            envMapIntensity: 1.6
         });
-        const darkTrimMat = new THREE.MeshStandardMaterial({
-            color: 0x11151d,
-            metalness: 0.6,
-            roughness: 0.4
+
+        const darkTrimMat = new THREE.MeshPhysicalMaterial({
+            color: 0x10141c,
+            metalness: 0.55,
+            roughness: 0.28,
+            clearcoat: 0.6,
+            envMap: this.envMap,
+            envMapIntensity: 1.0
         });
-        const glassMat = new THREE.MeshStandardMaterial({
-            color: 0x0b1a2a,
+
+        const glassMat = new THREE.MeshPhysicalMaterial({
+            color: 0x071320,
             metalness: 0.9,
-            roughness: 0.08,
+            roughness: 0.05,
+            clearcoat: 1.0,
             transparent: true,
-            opacity: 0.88
+            opacity: 0.86,
+            envMap: this.envMap,
+            envMapIntensity: 2.2
         });
+
         const wheelMat = new THREE.MeshStandardMaterial({
             color: 0x141414,
             roughness: 0.85,
@@ -42,9 +90,10 @@ class GTACarUpgrader {
         });
         const rimMat = new THREE.MeshStandardMaterial({
             color: 0x00ffcc,
-            metalness: 0.85,
-            roughness: 0.2,
-            emissive: 0x004433
+            metalness: 0.9,
+            roughness: 0.15,
+            emissive: 0x004433,
+            envMap: this.envMap
         });
 
         // 1. Lower sculpted chassis
@@ -61,13 +110,13 @@ class GTACarUpgrader {
         hood.castShadow = true;
         car.add(hood);
 
-        // 3. Tinted cabin / cockpit
+        // 3. Tinted glossy cabin / cockpit
         const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.58, 2.05), glassMat);
         cabin.position.set(0, 1.05, 0.22);
         cabin.castShadow = true;
         car.add(cabin);
 
-        // Roof cap
+        // Carbon-look glossy roof cap
         const roof = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.1, 1.55), darkTrimMat);
         roof.position.set(0, 1.36, 0.32);
         car.add(roof);
@@ -100,7 +149,7 @@ class GTACarUpgrader {
 
         // 6. Dual Chrome Exhaust Pipes
         const exhGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.26, 8);
-        const exhMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.95, roughness: 0.15 });
+        const exhMat = new THREE.MeshStandardMaterial({ color: 0xdddddd, metalness: 1.0, roughness: 0.1, envMap: this.envMap });
         const exhL = new THREE.Mesh(exhGeo, exhMat);
         exhL.rotation.x = Math.PI / 2;
         exhL.position.set(-0.48, 0.34, 2.28);
@@ -108,7 +157,7 @@ class GTACarUpgrader {
         exhR.position.x = 0.48;
         car.add(exhL, exhR);
 
-        // 7. Bright LED Headlights (Front) & Red Tail Bar (Rear)
+        // 7. Bright LED Headlights & Red Tail Bar
         const headMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
         const headL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.08), headMat);
         headL.position.set(-0.68, 0.62, -2.26);
@@ -166,7 +215,6 @@ class GTACarUpgrader {
         const player = this.engine.player;
         if (!player || !player.mesh || this.upgraded) return;
 
-        // Hide old primitive box meshes inside player.mesh without breaking physics/position
         player.mesh.children.forEach((child) => {
             if (child.name !== 'vero_gta_supercar') {
                 child.visible = false;
@@ -190,7 +238,6 @@ class GTACarUpgrader {
         const player = this.engine.player;
         if (!player) return;
 
-        // Spin wheels smoothly based on car speed
         const spd = player.speed || player.velocityZ || 0;
         if (Math.abs(spd) > 0.01) {
             const spin = spd * (dt || 0.016) * 8;
