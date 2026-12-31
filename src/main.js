@@ -191,6 +191,7 @@ class VeroMegaEngine {
         this.streetNPCs = typeof StreetNPCs !== 'undefined' ? new StreetNPCs(this, 20) : null;
         this.dealership = typeof CarDealership !== 'undefined' ? new CarDealership(this) : null;
         this.damageSystem = typeof DamageSystem !== 'undefined' ? new DamageSystem(this) : null;
+        this.raceMode = typeof MiniRaceMode !== 'undefined' ? new MiniRaceMode(this) : null;
         this.player = new PlayerVehicle(this.scene);
         this.traffic = typeof TrafficAI !== 'undefined' ? new TrafficAI(this.scene, 35) : null;
         this.phone = typeof PhoneSystem !== 'undefined' ? new PhoneSystem(this) : null;
@@ -311,6 +312,7 @@ class VeroMegaEngine {
         if (this.streetNPCs) { this.streetNPCs.update(dt); }
         if (this.dealership) { this.dealership.update(dt); }
         if (this.damageSystem) { this.damageSystem.update(dt); }
+        if (this.raceMode) { this.raceMode.update(dt); }
         if (this.story) { this.story.update(); }
 
         if (dt > 0) {
@@ -322,6 +324,7 @@ class VeroMegaEngine {
 }
 
 window.onload = () => new VeroMegaEngine();
+
 
 
 
