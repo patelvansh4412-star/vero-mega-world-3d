@@ -1,7 +1,7 @@
 ﻿/**
- * VERO 06012012 - GTA-Style Glossy Clearcoat Supercar (Module 46 v2)
- * Uses MeshPhysicalMaterial clearcoat + procedural reflection cube map
- * so the car paint looks like glossy automotive metal, not flat cardboard.
+ * VERO 06012012 - Curved GTA Supercar Body (Module 46 v3)
+ * Uses beveled ExtrudeGeometry silhouette instead of flat boxes
+ * so light rolls smoothly across curves instead of looking like a cardboard box.
  */
 
 class GTACarUpgrader {
@@ -9,41 +9,29 @@ class GTACarUpgrader {
         this.engine = engine;
         this.wheels = [];
         this.upgraded = false;
-        this.envMap = this.createProceduralEnvMap();
+        this.envMap = this.createSoftEnvMap();
         this.tryUpgrade();
-        console.log('[VERO 06012012] Module 46 v2: Glossy GTA Clearcoat Car active.');
+        console.log('[VERO 06012012] Module 46 v3: Curved GTA Supercar active.');
     }
 
-    createProceduralEnvMap() {
-        // Lightweight procedural sky+city gradient reflection map (zero downloads, mobile friendly)
+    createSoftEnvMap() {
         const canvas = document.createElement('canvas');
         canvas.width = 256;
         canvas.height = 128;
         const ctx = canvas.getContext('2d');
 
+        // Soft natural sky-to-road gradient (no harsh white sticker bands!)
         const grad = ctx.createLinearGradient(0, 0, 0, 128);
-        grad.addColorStop(0.0, '#1e3c72'); // Deep sky zenith
-        grad.addColorStop(0.35, '#8ec5fc'); // Bright horizon sky
-        grad.addColorStop(0.50, '#ffffff'); // Sun/horizon highlight band
-        grad.addColorStop(0.55, '#2b2d42'); // Dark city/ground horizon
-        grad.addColorStop(1.0, '#121318'); // Asphalt reflection
+        grad.addColorStop(0.0, '#2c5364');
+        grad.addColorStop(0.42, '#5c7c99');
+        grad.addColorStop(0.50, '#b8c6db');
+        grad.addColorStop(0.56, '#232526');
+        grad.addColorStop(1.0, '#0f1014');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 256, 128);
 
-        // Bright studio/street light streaks for sharp specular highlights on car curves
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.fillRect(30, 24, 60, 10);
-        ctx.fillRect(150, 18, 70, 8);
-        ctx.fillStyle = 'rgba(0,255,204,0.35)';
-        ctx.fillRect(90, 62, 80, 6);
-
         const tex = new THREE.CanvasTexture(canvas);
         tex.mapping = THREE.EquirectangularReflectionMapping;
-        tex.colorSpace = THREE.SRGBColorSpace || undefined;
-
-        if (this.engine.scene && !this.engine.scene.environment) {
-            this.engine.scene.environment = tex;
-        }
         return tex;
     }
 
@@ -51,146 +39,127 @@ class GTACarUpgrader {
         const car = new THREE.Group();
         car.name = 'vero_gta_supercar';
 
-        // Glossy metallic automotive clearcoat paint (fixes cardboard look!)
+        // Rich satin-metallic automotive paint (smooth, deep shading)
         const paintMat = new THREE.MeshPhysicalMaterial({
-            color: 0xd90429, // Deep Ferrari/GTA Crimson Red
-            metalness: 0.65,
-            roughness: 0.16,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.06,
-            reflectivity: 1.0,
+            color: 0xa8071a, // Deep Ferrari Red
+            metalness: 0.72,
+            roughness: 0.24,
+            clearcoat: 0.85,
+            clearcoatRoughness: 0.14,
             envMap: this.envMap,
-            envMapIntensity: 1.6
+            envMapIntensity: 0.9
         });
 
-        const darkTrimMat = new THREE.MeshPhysicalMaterial({
-            color: 0x10141c,
-            metalness: 0.55,
-            roughness: 0.28,
-            clearcoat: 0.6,
-            envMap: this.envMap,
-            envMapIntensity: 1.0
+        const darkMat = new THREE.MeshStandardMaterial({
+            color: 0x151820,
+            metalness: 0.5,
+            roughness: 0.45
         });
 
         const glassMat = new THREE.MeshPhysicalMaterial({
-            color: 0x071320,
-            metalness: 0.9,
-            roughness: 0.05,
+            color: 0x0a1929,
+            metalness: 0.85,
+            roughness: 0.1,
             clearcoat: 1.0,
             transparent: true,
-            opacity: 0.86,
+            opacity: 0.88,
             envMap: this.envMap,
-            envMapIntensity: 2.2
+            envMapIntensity: 1.4
         });
 
         const wheelMat = new THREE.MeshStandardMaterial({
-            color: 0x141414,
-            roughness: 0.85,
-            metalness: 0.1
+            color: 0x181818,
+            roughness: 0.88,
+            metalness: 0.08
         });
         const rimMat = new THREE.MeshStandardMaterial({
-            color: 0x00ffcc,
-            metalness: 0.9,
-            roughness: 0.15,
-            emissive: 0x004433,
+            color: 0xc0c7d1,
+            metalness: 0.92,
+            roughness: 0.18,
             envMap: this.envMap
         });
 
-        // 1. Lower sculpted chassis
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.56, 4.5), paintMat);
-        chassis.position.set(0, 0.52, 0);
-        chassis.castShadow = true;
-        chassis.receiveShadow = true;
-        car.add(chassis);
+        // 1. Curved side-profile chassis using ExtrudeGeometry + smooth bevels!
+        const shape = new THREE.Shape();
+        shape.moveTo(-2.25, 0.26);     // Front bumper bottom
+        shape.lineTo(-2.22, 0.58);     // Front nose
+        shape.quadraticCurveTo(-1.85, 0.80, -1.10, 0.86); // Sloped hood
+        shape.lineTo(-0.45, 1.32);     // Windshield rake
+        shape.quadraticCurveTo(0.20, 1.42, 0.95, 1.30);   // Curved roof
+        shape.lineTo(1.65, 0.92);      // Fastback rear glass
+        shape.lineTo(2.22, 0.84);      // Rear deck
+        shape.lineTo(2.28, 0.30);      // Rear bumper
+        shape.lineTo(-2.25, 0.26);     // Underbody
 
-        // 2. Low aerodynamic front nose/hood
-        const hood = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.24, 1.55), paintMat);
-        hood.position.set(0, 0.78, -1.32);
-        hood.rotation.x = 0.08;
-        hood.castShadow = true;
-        car.add(hood);
+        const extrudeSettings = {
+            depth: 1.72,
+            bevelEnabled: true,
+            bevelSegments: 4,
+            steps: 1,
+            bevelSize: 0.14,
+            bevelThickness: 0.16
+        };
 
-        // 3. Tinted glossy cabin / cockpit
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.58, 2.05), glassMat);
-        cabin.position.set(0, 1.05, 0.22);
-        cabin.castShadow = true;
-        car.add(cabin);
+        const bodyGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+        bodyGeo.center();
+        // Rotate so car faces -Z (forward)
+        bodyGeo.rotateY(Math.PI / 2);
 
-        // Carbon-look glossy roof cap
-        const roof = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.1, 1.55), darkTrimMat);
-        roof.position.set(0, 1.36, 0.32);
-        car.add(roof);
+        const bodyMesh = new THREE.Mesh(bodyGeo, paintMat);
+        bodyMesh.position.set(0, 0.80, 0);
+        bodyMesh.castShadow = true;
+        bodyMesh.receiveShadow = true;
+        car.add(bodyMesh);
 
-        // 4. Side skirts & front splitter
-        const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.1, 0.55), darkTrimMat);
-        splitter.position.set(0, 0.25, -2.18);
+        // 2. Inset tinted windshield & side windows
+        const glassMesh = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.42, 1.55), glassMat);
+        glassMesh.position.set(0, 1.12, 0.18);
+        car.add(glassMesh);
+
+        // 3. Low front splitter & rear diffuser
+        const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.08, 0.48), darkMat);
+        splitter.position.set(0, 0.26, -2.18);
         car.add(splitter);
 
-        const skirtL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 2.7), darkTrimMat);
-        skirtL.position.set(-1.1, 0.28, 0);
-        car.add(skirtL);
-        const skirtR = skirtL.clone();
-        skirtR.position.x = 1.1;
-        car.add(skirtR);
+        const diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.16, 0.25), darkMat);
+        diffuser.position.set(0, 0.32, 2.24);
+        car.add(diffuser);
 
-        // 5. Rear GT Racing Spoiler
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.09, 0.42), darkTrimMat);
+        // 4. Sleek Rear GT Wing
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.07, 0.34), darkMat);
         wing.position.set(0, 1.24, 2.02);
         wing.rotation.x = -0.14;
-        wing.castShadow = true;
         car.add(wing);
 
-        const strutGeo = new THREE.BoxGeometry(0.1, 0.42, 0.18);
-        const strutL = new THREE.Mesh(strutGeo, darkTrimMat);
-        strutL.position.set(-0.68, 1.0, 2.0);
+        const strutGeo = new THREE.BoxGeometry(0.08, 0.38, 0.16);
+        const strutL = new THREE.Mesh(strutGeo, darkMat);
+        strutL.position.set(-0.62, 1.02, 1.98);
         const strutR = strutL.clone();
-        strutR.position.x = 0.68;
+        strutR.position.x = 0.62;
         car.add(strutL, strutR);
 
-        // 6. Dual Chrome Exhaust Pipes
-        const exhGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.26, 8);
-        const exhMat = new THREE.MeshStandardMaterial({ color: 0xdddddd, metalness: 1.0, roughness: 0.1, envMap: this.envMap });
-        const exhL = new THREE.Mesh(exhGeo, exhMat);
-        exhL.rotation.x = Math.PI / 2;
-        exhL.position.set(-0.48, 0.34, 2.28);
-        const exhR = exhL.clone();
-        exhR.position.x = 0.48;
-        car.add(exhL, exhR);
-
-        // 7. Bright LED Headlights & Red Tail Bar
-        const headMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const headL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.08), headMat);
-        headL.position.set(-0.68, 0.62, -2.26);
+        // 5. Recessed LED Headlights & Tail Bar
+        const headMat = new THREE.MeshBasicMaterial({ color: 0xfff8e7 });
+        const headL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.10, 0.08), headMat);
+        headL.position.set(-0.62, 0.56, -2.30);
         const headR = headL.clone();
-        headR.position.x = 0.68;
+        headR.position.x = 0.62;
         car.add(headL, headR);
 
-        const tailMat = new THREE.MeshBasicMaterial({ color: 0xff0022 });
-        const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.13, 0.08), tailMat);
-        tailBar.position.set(0, 0.66, 2.26);
+        const tailMat = new THREE.MeshBasicMaterial({ color: 0xff1122 });
+        const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.11, 0.08), tailMat);
+        tailBar.position.set(0, 0.66, 2.30);
         car.add(tailBar);
 
-        // 8. Neon Underglow Strip
-        const glowMat = new THREE.MeshBasicMaterial({
-            color: 0x00ffcc,
-            transparent: true,
-            opacity: 0.55,
-            side: THREE.DoubleSide
-        });
-        const underglow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 3.8), glowMat);
-        underglow.rotation.x = -Math.PI / 2;
-        underglow.position.set(0, 0.14, 0);
-        car.add(underglow);
-
-        // 9. 4 Alloy Wheels
+        // 6. 4 Deep-Dish Alloy Wheels
         const wheelPositions = [
-            { x: -1.12, y: 0.36, z: -1.42 },
-            { x: 1.12, y: 0.36, z: -1.42 },
-            { x: -1.12, y: 0.36, z: 1.42 },
-            { x: 1.12, y: 0.36, z: 1.42 }
+            { x: -1.04, y: 0.36, z: -1.36 },
+            { x: 1.04, y: 0.36, z: -1.36 },
+            { x: -1.04, y: 0.36, z: 1.36 },
+            { x: 1.04, y: 0.36, z: 1.36 }
         ];
-        const tireGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 14);
-        const rimGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.30, 10);
+        const tireGeo = new THREE.CylinderGeometry(0.37, 0.37, 0.28, 16);
+        const rimGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.30, 12);
 
         wheelPositions.forEach((wp) => {
             const wGroup = new THREE.Group();
