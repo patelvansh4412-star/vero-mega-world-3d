@@ -1,6 +1,6 @@
-/**
- * VERO 06012012 - Mega Stunt Ramps & Air-Time Bonus (Module 22)
- * Adds glowing jump ramps across the city with gravity & cash rewards
+﻿/**
+ * VERO 06012012 - Open-World Stunt Jump Ramps & Cash Bonus (Module 45)
+ * Places glowing stunt ramps across the city with air-time physics and cash rewards.
  */
 
 class StuntRamps {
@@ -8,110 +8,123 @@ class StuntRamps {
         this.engine = engine;
         this.scene = engine.scene;
         this.ramps = [];
-        this.velocityY = 0;
-        this.isAirborne = false;
-        this.airTime = 0;
-
-        this.rampConfigs = [
-            { x: 0, z: -40, rotY: 0 },
-            { x: 150, z: 0, rotY: Math.PI / 2 },
-            { x: -150, z: 100, rotY: 0 },
-            { x: 0, z: 180, rotY: Math.PI },
-            { x: 200, z: -200, rotY: -Math.PI / 4 }
-        ];
+        this.vy = 0;
+        this.inAir = false;
+        this.baseY = 0.5;
+        this.cooldown = 0;
 
         this.buildRamps();
+        console.log('[VERO 06012012] Module 45: Stunt Ramps active.');
     }
 
     buildRamps() {
-        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x222831, roughness: 0.6, metalness: 0.4 });
-        const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf1c40f });
+        const rampGeo = new THREE.BoxGeometry(8, 2.6, 12);
+        const rampMat = new THREE.MeshStandardMaterial({
+            color: 0x1a2638,
+            roughness: 0.45,
+            metalness: 0.35
+        });
+        const stripGeo = new THREE.BoxGeometry(0.6, 0.12, 12.1);
+        const stripMat = new THREE.MeshBasicMaterial({ color: 0x00ffcc });
 
-        for (const cfg of this.rampConfigs) {
-            const rampGroup = new THREE.Group();
+        const spots = [
+            { x: 0, z: -45, rotY: 0 },
+            { x: 65, z: 0, rotY: Math.PI / 2 },
+            { x: -65, z: -30, rotY: -Math.PI / 2 },
+            { x: 40, z: 75, rotY: 0 },
+            { x: -45, z: 70, rotY: Math.PI }
+        ];
 
-            // Sloped Wedge Deck
-            const deck = new THREE.Mesh(new THREE.BoxGeometry(10, 0.8, 18), bodyMat);
-            deck.rotation.x = -0.24;
-            deck.position.set(0, 2.0, 0);
-            rampGroup.add(deck);
+        spots.forEach((s) => {
+            const group = new THREE.Group();
 
-            // Glowing Side Guide Strips
-            const leftStrip = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.9, 18.2), stripeMat);
-            leftStrip.rotation.x = -0.24;
-            leftStrip.position.set(-4.9, 2.05, 0);
-            const rightStrip = leftStrip.clone();
-            rightStrip.position.x = 4.9;
-            rampGroup.add(leftStrip, rightStrip);
+            const body = new THREE.Mesh(rampGeo, rampMat);
+            body.rotation.x = -0.22; // Smooth upward slope
+            body.position.y = 0.6;
+            body.receiveShadow = true;
+            body.castShadow = true;
+            group.add(body);
 
-            rampGroup.position.set(cfg.x, 0, cfg.z);
-            rampGroup.rotation.y = cfg.rotY;
-            this.scene.add(rampGroup);
+            // Neon guide strips on edges
+            const leftStrip = new THREE.Mesh(stripGeo, stripMat);
+            leftStrip.position.set(-3.7, 1.9, 0);
+            leftStrip.rotation.x = -0.22;
+            group.add(leftStrip);
 
-            this.ramps.push(cfg);
-        }
+            const rightStrip = new THREE.Mesh(stripGeo, stripMat);
+            rightStrip.position.set(3.7, 1.9, 0);
+            rightStrip.rotation.x = -0.22;
+            group.add(rightStrip);
+
+            group.position.set(s.x, 0, s.z);
+            group.rotation.y = s.rotY;
+            this.scene.add(group);
+
+            this.ramps.push({ x: s.x, z: s.z, radius: 5.5 });
+        });
     }
 
-    showPopup(text) {
-        const pop = document.createElement('div');
-        pop.innerText = text;
-        pop.style.cssText = `
-            position: fixed; top: 32%; left: 50%; transform: translate(-50%, -50%);
-            background: #f1c40f; color: #000; padding: 12px 26px; border-radius: 10px;
-            font-size: 20px; font-weight: bold; z-index: 2002;
-            box-shadow: 0 0 20px rgba(241, 196, 15, 0.6);
-        `;
-        document.body.appendChild(pop);
-        setTimeout(() => pop.remove(), 2000);
+    showBonusToast(text) {
+        let toast = document.getElementById('vero-stunt-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'vero-stunt-toast';
+            toast.style.cssText = `
+                position: fixed; top: 22%; left: 50%; transform: translateX(-50%);
+                z-index: 3200; background: rgba(10, 16, 28, 0.90);
+                border: 2px solid #f1c40f; color: #f1c40f;
+                padding: 8px 18px; border-radius: 18px;
+                font-family: 'Segoe UI', sans-serif; font-size: 16px;
+                font-weight: bold; opacity: 0; pointer-events: none;
+                transition: opacity 0.3s ease;
+                box-shadow: 0 0 22px rgba(241, 196, 15, 0.45);
+            `;
+            document.body.appendChild(toast);
+        }
+        toast.innerText = text;
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 1600);
     }
 
     update(dt) {
         const player = this.engine.player;
-        const onFoot = this.engine.onFoot && !this.engine.onFoot.inCar;
-        if (onFoot) return;
+        if (!player || !player.mesh) return;
+        const delta = Math.min(dt || 0.016, 0.05);
+        const pos = player.mesh.position;
 
-        const car = player.mesh;
-        const speed = Math.abs(player.speed);
+        if (this.cooldown > 0) this.cooldown -= delta;
 
-        // Check Ramp Launch
-        if (!this.isAirborne && speed > 0.35) {
-            for (const r of this.ramps) {
-                const dist = Math.hypot(car.position.x - r.x, car.position.z - r.z);
-                if (dist < 6.5) {
-                    this.isAirborne = true;
-                    this.velocityY = Math.min(0.85, 0.35 + speed * 0.45);
-                    this.airTime = 0;
-                    break;
+        // Check ramp trigger if grounded
+        if (!this.inAir && this.cooldown <= 0) {
+            this.baseY = pos.y;
+            for (let i = 0; i < this.ramps.length; i++) {
+                const r = this.ramps[i];
+                const dx = pos.x - r.x;
+                const dz = pos.z - r.z;
+                if (dx * dx + dz * dz < r.radius * r.radius) {
+                    const spd = Math.abs(player.speed || player.velocityZ || 0);
+                    if (spd > 0.25) {
+                        this.inAir = true;
+                        this.vy = 11.5 + Math.min(spd * 5, 6);
+                        this.cooldown = 1.6;
+                        if (typeof this.engine.cash === 'number') {
+                            this.engine.cash += 500;
+                        }
+                        this.showBonusToast('🚀 STUNT JUMP! +₹500');
+                        break;
+                    }
                 }
             }
         }
 
-        // Apply Jump Physics & Gravity
-        if (this.isAirborne) {
-            car.position.y += this.velocityY;
-            this.velocityY -= 0.028; // Gravity
-            this.airTime += dt;
-
-            // Slight nose tilt in air
-            car.rotation.x = Math.max(-0.25, Math.min(0.25, -this.velocityY * 0.35));
-
-            if (car.position.y <= 0) {
-                car.position.y = 0;
-                car.rotation.x = 0;
-                this.isAirborne = false;
-                this.velocityY = 0;
-
-                if (this.airTime > 0.6) {
-                    const bonus = Math.round(this.airTime * 2500);
-                    if (this.engine.phone) {
-                        this.engine.phone.cash += bonus;
-                        const el = document.getElementById('cash-display');
-                        if (el) el.innerText = `₹ ${this.engine.phone.cash.toLocaleString()}`;
-                    }
-                    if (this.engine.sound) this.engine.sound.playMissionComplete();
-                    this.showPopup(`🪂 STUNT JUMP (${this.airTime.toFixed(1)}s)! +₹${bonus.toLocaleString()}`);
-                }
-                this.airTime = 0;
+        // Apply simple vertical jump gravity
+        if (this.inAir) {
+            this.vy -= 26 * delta;
+            pos.y += this.vy * delta;
+            if (pos.y <= this.baseY) {
+                pos.y = this.baseY;
+                this.vy = 0;
+                this.inAir = false;
             }
         }
     }

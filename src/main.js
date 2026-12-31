@@ -201,6 +201,7 @@ class VeroMegaEngine {
         this.saveManager = typeof SaveManager !== 'undefined' ? new SaveManager(this) : null;
         this.speedEffects = typeof SpeedEffects !== 'undefined' ? new SpeedEffects(this) : null;
         this.driftParticles = typeof DriftParticles !== 'undefined' ? new DriftParticles(this) : null;
+        this.stuntRamps = typeof StuntRamps !== 'undefined' ? new StuntRamps(this) : null;
         this.player = new PlayerVehicle(this.scene);
         this.traffic = typeof TrafficAI !== 'undefined' ? new TrafficAI(this.scene, 35) : null;
         this.phone = typeof PhoneSystem !== 'undefined' ? new PhoneSystem(this) : null;
@@ -326,6 +327,7 @@ class VeroMegaEngine {
         if (this.softShadows) { this.softShadows.update(); }
         if (this.speedEffects) { this.speedEffects.update(dt); }
         if (this.driftParticles) { this.driftParticles.update(dt); }
+        if (this.stuntRamps) { this.stuntRamps.update(dt); }
         if (this.story) { this.story.update(); }
 
         if (dt > 0) {
@@ -337,6 +339,7 @@ class VeroMegaEngine {
 }
 
 window.onload = () => new VeroMegaEngine();
+
 
 
 
