@@ -136,7 +136,7 @@ class DeviceMode {
         const badge = document.createElement('button');
         badge.id = 'device-switch-badge';
         badge.style.cssText = `
-            position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+            position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
             z-index: 1200; background: rgba(10, 16, 28, 0.8);
             border: 1px solid #00ffcc; color: #00ffcc;
             padding: 5px 14px; border-radius: 16px;
@@ -163,3 +163,4 @@ class DeviceMode {
         }
     }
 }
+
